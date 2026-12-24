@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>So sánh Lâm sàng: Vancomycin vs. Linezolid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 340px;
+            }
+        }
+        body {
+            background-color: #faf9f6;
+            color: #2c2926;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .cite-link {
+            color: #0f766e;
+            font-weight: 600;
+            font-size: 0.78em;
+            vertical-align: super;
+            margin-left: 1px;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 0 1px;
+            border-radius: 3px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .cite-link:hover {
+            background-color: #ccfbf1;
+            color: #115e59;
+            text-decoration: underline;
+        }
+        @keyframes highlightPulse {
+            0% { background-color: #fef08a; border-color: #eab308; }
+            100% { background-color: #ffffff; border-color: #e7e5e4; }
+        }
+        .ref-highlight {
+            animation: highlightPulse 2.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Chosen Palette: Warm Neutrals & Calm Medical Teal/Slate -->
+    <!-- Application Structure Plan: Ứng dụng được thiết kế theo cấu trúc dashboard 6 phân khu chuẩn hóa: (1) Tổng quan & Bảng so sánh chi tiết có bộ lọc; (2) Biểu đồ trực quan hóa Dược động học và Hồ sơ độc tính bằng Chart.js; (3) Hướng dẫn Liều lượng & Chỉnh liều suy thận chi tiết 3 tab; (4) Công cụ hỗ trợ quyết định theo bệnh cảnh lâm sàng thực tế; (5) Giám sát an toàn & Tương tác thuốc trọng yếu; và (6) Tài liệu tham khảo trình bày theo chuẩn khoa học Vancouver kèm đường link trực tiếp, tối giản giao diện không kèm nút lọc hay nhãn phân tầng. -->
+    <!-- Visualization & Content Choices: (1) Bảng so sánh -> Đối chiếu nhanh -> Bảng HTML + Filter JS + trích dẫn. (2) Sinh khả dụng & Thâm nhập mô -> So sánh -> Biểu đồ cột Chart.js (Canvas). (3) Hồ sơ độc tính tương đối -> Đánh giá rủi ro -> Biểu đồ Radar Chart.js (Canvas). (4) Bảng liều lượng & Chỉnh liều CrCl -> Thực hành kê đơn -> Tab tương tác HTML/JS. (5) Tình huống lâm sàng -> Hỗ trợ quyết định -> Nút chọn tương tác JS. (6) Tài liệu tham khảo -> Xác thực -> Danh sách [1]–[9] chuẩn Vancouver kèm URL trực tiếp và cuộn mượt highlight. Xác nhận: Không sử dụng SVG hoặc Mermaid JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="sticky top-0 z-50 bg-[#faf9f6]/95 backdrop-blur-sm border-b border-stone-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-stone-800 tracking-tight">Vancomycin <span class="text-teal-700 font-normal">vs.</span> Linezolid</h1>
+                <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Phân tích so sánh lâm sàng &amp; dược lý có trích dẫn chuẩn hóa <button onclick="jumpToRef(1)" class="cite-link">[1]</button><button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button></p>
+            </div>
+            <nav class="flex flex-wrap gap-2 text-sm font-medium">
+                <button onclick="scrollToSection('overview')" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-teal-700 hover:text-white text-stone-700 transition">Tổng quan</button>
+                <button onclick="scrollToSection('pk')" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-teal-700 hover:text-white text-stone-700 transition">Dược động học</button>
+                <button onclick="scrollToSection('dosing')" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-teal-700 hover:text-white text-stone-700 transition">Liều lượng</button>
+                <button onclick="scrollToSection('clinical')" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-teal-700 hover:text-white text-stone-700 transition">Lâm sàng</button>
+                <button onclick="scrollToSection('safety')" class="px-3 py-1.5 rounded-lg bg-stone-200/70 hover:bg-teal-700 hover:text-white text-stone-700 transition">An toàn</button>
+                <button onclick="scrollToSection('references')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition">Tài liệu tham khảo</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+        <section id="overview" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">1. Tổng quan &amp; So sánh đặc tính cốt lõi</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Phân khu này cung cấp cái nhìn toàn cảnh về sự khác biệt bản chất giữa Vancomycin (nhóm Glycopeptide) và Linezolid (nhóm Oxazolidinone) trong điều trị các nhiễm khuẩn Gram dương kháng thuốc <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Glycopeptide <button onclick="jumpToRef(3)" class="cite-link">[3]</button></span>
+                        <span class="text-sm font-medium text-slate-600">Diệt khuẩn <button onclick="jumpToRef(3)" class="cite-link">[3]</button></span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800">Vancomycin</h3>
+                    <p class="text-sm text-stone-600 mt-2">Ức chế tổng hợp vách tế bào vi khuẩn (gắn D-Ala-D-Ala) <button onclick="jumpToRef(3)" class="cite-link">[3]</button>. Chủ lực trong nhiễm khuẩn huyết, viêm nội tâm mạc do MRSA <button onclick="jumpToRef(1)" class="cite-link">[1]</button><button onclick="jumpToRef(8)" class="cite-link">[8]</button> và viêm đại tràng giả mạc do <em>C. difficile</em> (đường uống) <button onclick="jumpToRef(3)" class="cite-link">[3]</button>.</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Oxazolidinone <button onclick="jumpToRef(4)" class="cite-link">[4]</button></span>
+                        <span class="text-sm font-medium text-teal-700">Kìm khuẩn &amp; Kháng độc tố <button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(8)" class="cite-link">[8]</button></span>
+                    </div>
+                    <h3 class="text-xl font-bold text-teal-800">Linezolid</h3>
+                    <p class="text-sm text-stone-600 mt-2">Ức chế tổng hợp protein (tiểu đơn vị 50S) <button onclick="jumpToRef(4)" class="cite-link">[4]</button>. Ưu thế vượt trội trong viêm phổi bệnh viện (HAP/VAP) <button onclick="jumpToRef(7)" class="cite-link">[7]</button><button onclick="jumpToRef(9)" class="cite-link">[9]</button>, nhiễm khuẩn do VRE <button onclick="jumpToRef(1)" class="cite-link">[1]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button>, thâm nhập dịch não tủy tốt và chuyển đổi IV–PO 1:1 <button onclick="jumpToRef(4)" class="cite-link">[4]</button>.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-stone-100 bg-stone-50/70 flex flex-wrap gap-2">
+                    <button onclick="filterTable('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-stone-800 text-white transition">Tất cả tiêu chí</button>
+                    <button onclick="filterTable('pd')" id="btn-pd" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Dược lực &amp; Phổ</button>
+                    <button onclick="filterTable('pk')" id="btn-pk" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Dược động học</button>
+                    <button onclick="filterTable('safety')" id="btn-safety" class="filter-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">An toàn &amp; Chỉnh liều</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-stone-50 text-stone-600 text-xs uppercase tracking-wider border-b border-stone-200">
+                                <th class="p-4 font-semibold w-1/5">Tiêu chí</th>
+                                <th class="p-4 font-semibold w-2/5 text-slate-800">Vancomycin</th>
+                                <th class="p-4 font-semibold w-2/5 text-teal-800">Linezolid</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody" class="divide-y divide-stone-100 text-sm text-stone-700">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="pk" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">2. Dược động học &amp; Khả năng thâm nhập mô</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Sự khác biệt về sinh khả dụng đường uống và tỷ lệ nồng độ thuốc tại các mô đích (phổi, dịch não tủy) so với huyết tương là yếu tố quyết định lựa chọn kháng sinh trong viêm phổi bệnh viện và nhiễm khuẩn hệ thần kinh trung ương <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(7)" class="cite-link">[7]</button>. Biểu đồ dưới đây minh họa trực quan các thông số dược động học và hồ sơ an toàn.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col">
+                    <h3 class="text-base font-bold text-stone-800 mb-1">Sinh khả dụng &amp; Thâm nhập mô (%) <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button></h3>
+                    <p class="text-xs text-stone-500 mb-4">Tỷ lệ % so với đường tĩnh mạch / nồng độ huyết tương trung bình</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="pkChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col">
+                    <h3 class="text-base font-bold text-stone-800 mb-1">Hồ sơ độc tính tương đối (Thang điểm nguy cơ) <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button></h3>
+                    <p class="text-xs text-stone-500 mb-4">Đánh giá mức độ lưu ý lâm sàng (1 = rất thấp, 5 = rất cao cần theo dõi chặt)</p>
+                    <div class="chart-container flex-grow">
+                        <canvas id="toxicityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="dosing" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">3. Liều lượng chi tiết &amp; Chỉnh liều suy thận</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Phân khu này cung cấp bảng liều dùng thực hành ở người lớn và trẻ em, hướng dẫn hiệu chỉnh liều theo độ thanh thải creatinin (CrCl) / TDM và cách pha truyền tĩnh mạch, đường uống an toàn <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button>.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-stone-100 bg-stone-50/70 flex flex-wrap gap-2">
+                    <button onclick="switchDosingTab('standard')" id="dose-tab-standard" class="dose-tab px-4 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white transition">Liều theo chỉ định (Người lớn &amp; Trẻ em)</button>
+                    <button onclick="switchDosingTab('renal')" id="dose-tab-renal" class="dose-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Chỉnh liều suy thận (CrCl &amp; Lọc máu)</button>
+                    <button onclick="switchDosingTab('admin')" id="dose-tab-admin" class="dose-tab px-4 py-2 rounded-lg text-sm font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Pha truyền &amp; Tốc độ dùng</button>
+                </div>
+                <div id="dosing-content" class="p-5 sm:p-6">
+                </div>
+            </div>
+        </section>
+
+        <section id="clinical" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">4. Công cụ hỗ trợ quyết định theo bệnh cảnh</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Chọn một bệnh cảnh lâm sàng cụ thể dưới đây để xem khuyến cáo ưu tiên lựa chọn kháng sinh dựa trên Hướng dẫn của Bộ Y tế, Dược thư Quốc gia Việt Nam 2022 và các Guideline quốc tế.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-1 flex flex-col gap-2" id="scenario-buttons">
+                </div>
+                <div class="md:col-span-2 bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col justify-center" id="scenario-detail">
+                </div>
+            </div>
+        </section>
+
+        <section id="safety" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">5. Giám sát an toàn, TDM &amp; Tương tác thuốc</h2>
+                <p class="text-stone-600 mt-2 leading-relaxed">
+                    Để tối ưu hiệu quả và giảm thiểu tác dụng không mong muốn, mỗi thuốc đòi hỏi một chiến lược theo dõi riêng biệt trên lâm sàng theo hướng dẫn quản lý kháng sinh và đồng thuận quốc tế <button onclick="jumpToRef(2)" class="cite-link">[2]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button>.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-slate-800 mb-3">🧪 Vancomycin: Theo dõi nồng độ (TDM)</h3>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li class="flex gap-2"><span class="font-bold text-slate-600">•</span> <span><strong>Mục tiêu mới (ASHP/IDSA/PIDS 2020):</strong> Chuyển từ theo dõi nồng độ đáy (Ctrough 15–20 mcg/mL) sang tỷ số <strong>AUC/MIC = 400 – 600</strong> (giả định MIC = 1 mg/L) để giảm độc tính thận <button onclick="jumpToRef(2)" class="cite-link">[2]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button>.</span></li>
+                        <li class="flex gap-2"><span class="font-bold text-slate-600">•</span> <span><strong>Độc tính thận:</strong> Tăng đáng kể khi phối hợp đồng thời với <em>piperacillin-tazobactam</em>, aminoglycoside, amphotericin B hoặc thuốc lợi tiểu quai <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(5)" class="cite-link">[5]</button>.</span></li>
+                        <li class="flex gap-2"><span class="font-bold text-slate-600">•</span> <span><strong>Phản ứng truyền nhanh (Red man syndrome):</strong> Phòng ngừa bằng cách pha loãng và truyền chậm ≥ 60 phút (tốc độ tối đa ≤ 10–15 mg/phút) <button onclick="jumpToRef(3)" class="cite-link">[3]</button>.</span></li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-teal-800 mb-3">⚠️ Linezolid: Tủy xương &amp; Hội chứng Serotonin</h3>
+                    <ul class="space-y-3 text-sm text-stone-700">
+                        <li class="flex gap-2"><span class="font-bold text-teal-600">•</span> <span><strong>Ức chế tủy xương:</strong> Giảm tiểu cầu là tác dụng phụ thường gặp nhất (tăng mạnh khi điều trị <strong>&gt; 10–14 ngày</strong> hoặc ở bệnh nhân suy thận nặng). Cần xét nghiệm công thức máu hàng tuần <button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(5)" class="cite-link">[5]</button>.</span></li>
+                        <li class="flex gap-2"><span class="font-bold text-teal-600">•</span> <span><strong>Hội chứng Serotonin:</strong> Linezolid là chất ức chế MAO yếu. Tránh phối hợp hoặc theo dõi sát khi dùng cùng SSRI, SNRI, thuốc chống trầm cảm ba vòng, tramadol, pethidine <button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(5)" class="cite-link">[5]</button>.</span></li>
+                        <li class="flex gap-2"><span class="font-bold text-teal-600">•</span> <span><strong>Dùng kéo dài (&gt; 28 ngày):</strong> Nguy cơ viêm dây thần kinh ngoại biên, viêm thần kinh thị giác (có thể không hồi phục) và nhiễm toan lactic <button onclick="jumpToRef(4)" class="cite-link">[4]</button>.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="references" class="scroll-mt-24">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800">Tài liệu tham khảo</h2>
+            </div>
+
+            <div id="ref-list" class="space-y-3">
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-stone-200 bg-white mt-12 py-6 text-center text-xs text-stone-500">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>Tài liệu phục vụ mục đích tham khảo chuyên môn y dược. Quyết định điều trị cần cá thể hóa theo tình trạng người bệnh và kháng sinh đồ thực tế tại cơ sở y tế <button onclick="jumpToRef(1)" class="cite-link">[1]</button>.</p>
+        </div>
+    </footer>
+
+    <script>
+        function cite(nums) {
+            return nums.map(n => `<button onclick="jumpToRef(${n})" class="cite-link">[${n}]</button>`).join('');
+        }
+
+        const comparisonData = [
+            { cat: 'pd', label: 'Nhóm thuốc', vanco: 'Glycopeptide', vRefs: [3], line: 'Oxazolidinone', lRefs: [4] },
+            { cat: 'pd', label: 'Cơ chế tác dụng', vanco: 'Ức chế tổng hợp vách tế bào (gắn D-Ala-D-Ala).', vRefs: [3], line: 'Ức chế tổng hợp protein (gắn tiểu đơn vị 50S ribosome).', lRefs: [4] },
+            { cat: 'pd', label: 'Hoạt tính kháng khuẩn', vanco: 'Diệt khuẩn (phụ thuộc thời gian / AUC).', vRefs: [3], line: 'Kìm khuẩn (diệt khuẩn với một số chủng Streptococcus).', lRefs: [4] },
+            { cat: 'pd', label: 'Phổ tác dụng nổi bật', vanco: 'MRSA, MSSA, Streptococcus, Enterococcus (trừ VRE). C. difficile (chỉ khi uống).', vRefs: [3], line: 'MRSA, MSSA, Streptococcus, VRE. Ức chế sản xuất độc tố (PVL, TSST-1).', lRefs: [4, 8] },
+            { cat: 'pk', label: 'Đường dùng & Sinh khả dụng', vanco: 'IV cho nhiễm khuẩn toàn thân. Uống hấp thu rất kém (chỉ tác dụng tại ruột).', vRefs: [3], line: 'Sinh khả dụng đường uống ~100%. Chuyển đổi IV ↔ PO tỷ lệ 1:1.', lRefs: [4] },
+            { cat: 'pk', label: 'Thâm nhập phổi & DNT', vanco: 'Thấp ở phổi (ELF ~15–20% huyết tương). Qua DNT trung bình (cần viêm).', vRefs: [3, 7], line: 'Rất tốt ở phổi (ELF cao hơn huyết tương). Qua DNT tốt ngay cả khi ít viêm.', lRefs: [4, 7] },
+            { cat: 'safety', label: 'Thải trừ & Chỉnh liều', vanco: 'Thải qua thận 80–90% nguyên vẹn. Bắt buộc chỉnh liều theo CrCl & TDM.', vRefs: [2, 3, 6], line: 'Không phụ thuộc CYP; thải qua thận ~30%. Không cần chỉnh liều suy thận (theo dõi khi lọc máu kéo dài).', lRefs: [4] },
+            { cat: 'safety', label: 'Tác dụng không mong muốn chính', vanco: 'Độc thận, độc tai, hội chứng truyền nhanh (Red man syndrome).', vRefs: [3], line: 'Ức chế tủy xương (giảm tiểu cầu), viêm thần kinh ngoại biên/thị giác, nhiễm toan lactic.', lRefs: [4] },
+            { cat: 'safety', label: 'Tương tác thuốc đáng chú ý', vanco: 'Piperacillin-tazobactam, aminoglycoside, amphotericin B, lợi tiểu quai.', vRefs: [3, 5], line: 'Thuốc hướng serotonin (SSRI, SNRI, tramadol, pethidine) → Hội chứng Serotonin.', lRefs: [4, 5] }
+        ];
+
+        const dosingTabs = {
+            standard: `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-stone-50 text-stone-600 text-xs uppercase tracking-wider border-b border-stone-200">
+                                <th class="p-3 font-semibold w-1/4">Chỉ định / Nhóm bệnh nhân</th>
+                                <th class="p-3 font-semibold w-3/8 text-slate-800">Vancomycin (Thận bình thường)</th>
+                                <th class="p-3 font-semibold w-3/8 text-teal-800">Linezolid (Thận bình thường)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100 text-stone-700">
+                            <tr class="hover:bg-stone-50/70">
+                                <td class="p-3 font-semibold text-stone-800">Nhiễm khuẩn toàn thân (Huyết, mô mềm nặng, xương khớp)</td>
+                                <td class="p-3"><strong>15–20 mg/kg IV mỗi 8–12 giờ</strong> (theo cân nặng thực tế; liều nạp <strong>25–30 mg/kg</strong> nếu nhiễm khuẩn nặng) <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button></td>
+                                <td class="p-3"><strong>600 mg IV hoặc uống (PO) mỗi 12 giờ</strong> <button onclick="jumpToRef(4)" class="cite-link">[4]</button></td>
+                            </tr>
+                            <tr class="hover:bg-stone-50/70">
+                                <td class="p-3 font-semibold text-stone-800">Viêm phổi bệnh viện / Thở máy (HAP/VAP) do MRSA</td>
+                                <td class="p-3"><strong>15–20 mg/kg IV mỗi 8–12 giờ</strong> (liều nạp 25–30 mg/kg; chỉnh theo TDM <strong>AUC/MIC 400–600</strong>) <button onclick="jumpToRef(6)" class="cite-link">[6]</button><button onclick="jumpToRef(7)" class="cite-link">[7]</button></td>
+                                <td class="p-3"><strong>600 mg IV hoặc PO mỗi 12 giờ</strong> (không cần liều nạp) <button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(7)" class="cite-link">[7]</button></td>
+                            </tr>
+                            <tr class="hover:bg-stone-50/70">
+                                <td class="p-3 font-semibold text-stone-800">Viêm đại tràng giả mạc do <em>C. difficile</em></td>
+                                <td class="p-3"><strong>125 mg đường uống (PO) mỗi 6 giờ</strong> × 10 ngày (bệnh nặng/tái phát có thể lên 500 mg mỗi 6 giờ) <button onclick="jumpToRef(3)" class="cite-link">[3]</button></td>
+                                <td class="p-3"><span class="text-red-700 font-medium">Không có chỉ định</span> <button onclick="jumpToRef(4)" class="cite-link">[4]</button></td>
+                            </tr>
+                            <tr class="hover:bg-stone-50/70">
+                                <td class="p-3 font-semibold text-stone-800">Trẻ em &amp; Nhũ nhi</td>
+                                <td class="p-3"><strong>10–15 mg/kg IV mỗi 6 giờ</strong> (nhiễm khuẩn nặng: 60 mg/kg/ngày chia 4 lần; theo dõi TDM) <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(6)" class="cite-link">[6]</button></td>
+                                <td class="p-3">&lt; 12 tuổi: <strong>10 mg/kg IV/PO mỗi 8 giờ</strong>; ≥ 12 tuổi: <strong>600 mg IV/PO mỗi 12 giờ</strong> <button onclick="jumpToRef(4)" class="cite-link">[4]</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `,
+            renal: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                    <div class="border border-stone-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-800 text-white px-4 py-2.5 font-bold">Vancomycin (Bắt buộc chỉnh liều &amp; TDM) <button onclick="jumpToRef(3)" class="cite-link !text-teal-200">[3]</button><button onclick="jumpToRef(6)" class="cite-link !text-teal-200">[6]</button></div>
+                        <table class="w-full text-left border-collapse">
+                            <tbody class="divide-y divide-stone-100 text-stone-700">
+                                <tr class="bg-stone-50 text-xs font-semibold text-stone-600">
+                                    <td class="p-3">Mức CrCl (mL/phút)</td>
+                                    <td class="p-3">Liều khuyến cáo ban đầu (sau đó chỉnh theo TDM)</td>
+                                </tr>
+                                <tr><td class="p-3 font-medium">CrCl &gt; 50</td><td class="p-3"><strong>15–20 mg/kg mỗi 12 giờ</strong> (hoặc mỗi 8 giờ nếu thận tăng thanh thải)</td></tr>
+                                <tr><td class="p-3 font-medium">CrCl 30 – 50</td><td class="p-3"><strong>15 mg/kg mỗi 24 giờ</strong></td></tr>
+                                <tr><td class="p-3 font-medium">CrCl &lt; 30</td><td class="p-3">Liều nạp 15–20 mg/kg, sau đó <strong>dùng liều tiếp theo khi nồng độ đáy phù hợp</strong> (thường mỗi 48–72 giờ)</td></tr>
+                                <tr class="bg-amber-50/60"><td class="p-3 font-medium">Lọc máu ngắt quãng (IHD)</td><td class="p-3">Liều nạp <strong>20–25 mg/kg</strong>; duy trì <strong>5–10 mg/kg sau mỗi buổi lọc máu</strong> (theo dõi nồng độ trước lọc)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="border border-stone-200 rounded-xl overflow-hidden">
+                        <div class="bg-teal-800 text-white px-4 py-2.5 font-bold">Linezolid (Không cần chỉnh liều suy thận) <button onclick="jumpToRef(4)" class="cite-link !text-teal-200">[4]</button><button onclick="jumpToRef(5)" class="cite-link !text-teal-200">[5]</button></div>
+                        <table class="w-full text-left border-collapse">
+                            <tbody class="divide-y divide-stone-100 text-stone-700">
+                                <tr class="bg-stone-50 text-xs font-semibold text-stone-600">
+                                    <td class="p-3">Mức CrCl (mL/phút)</td>
+                                    <td class="p-3">Liều khuyến cáo (Người lớn)</td>
+                                </tr>
+                                <tr><td class="p-3 font-medium">Suy thận nhẹ – nặng (mọi mức CrCl)</td><td class="p-3"><strong>Không cần chỉnh liều:</strong> giữ nguyên <strong>600 mg mỗi 12 giờ</strong></td></tr>
+                                <tr class="bg-amber-50/60"><td class="p-3 font-medium">Lọc máu ngắt quãng (IHD)</td><td class="p-3">Vẫn dùng <strong>600 mg mỗi 12 giờ</strong> (nhưng nên <strong>uống/truyền sau buổi lọc máu</strong> do khoảng 30% liều bị thải qua lọc máu)</td></tr>
+                                <tr class="bg-stone-50/80"><td class="p-3 font-medium text-red-700">Lưu ý an toàn</td><td class="p-3">Dù không chỉnh liều, bệnh nhân suy thận nặng có nguy cơ tích lũy chất chuyển hóa → <strong>tăng nguy cơ giảm tiểu cầu</strong>, cần theo dõi công thức máu sát.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `,
+            admin: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-stone-700">
+                    <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
+                        <h4 class="font-bold text-slate-800 text-base">Vancomycin (Truyền IV chậm / Uống tại ruột) <button onclick="jumpToRef(3)" class="cite-link">[3]</button><button onclick="jumpToRef(5)" class="cite-link">[5]</button></h4>
+                        <p><strong>• Hoàn nguyên &amp; Pha loãng IV:</strong> Hoàn nguyên 500 mg với 10 mL (hoặc 1 g với 20 mL) nước cất pha tiêm. Pha loãng với NaCl 0,9% hoặc Glucose 5% đạt nồng độ tối đa <strong>≤ 5 mg/mL</strong> (đường ngoại vi) để giảm viêm tĩnh mạch.</p>
+                        <p><strong>• Tốc độ truyền tối thiểu:</strong> Truyền chậm trong ít nhất <strong>60 phút</strong> (không vượt quá <strong>10–15 mg/phút</strong>). Với liều ≥ 1,5–2 g nên truyền trong 90–120 phút để phòng ngừa <em>Red man syndrome</em>.</p>
+                        <p><strong>• Đường uống:</strong> Có thể dùng viên nang uống hoặc pha dung dịch từ lọ bột pha tiêm với nước uống (chỉ dùng cho <em>C. difficile</em>).</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-teal-50/50 border border-teal-100 space-y-2.5">
+                        <h4 class="font-bold text-teal-900 text-base">Linezolid (Truyền IV / Uống 1:1) <button onclick="jumpToRef(4)" class="cite-link">[4]</button><button onclick="jumpToRef(5)" class="cite-link">[5]</button></h4>
+                        <p><strong>• Truyền tĩnh mạch (IV Infusion):</strong> Dạng túi dịch truyền pha sẵn (2 mg/mL, 600 mg/300 mL). Truyền tĩnh mạch trong <strong>30 – 120 phút</strong>. <em>Lưu ý: Không tiêm tĩnh mạch nhanh (bolus); bảo quản tránh ánh sáng.</em></p>
+                        <p><strong>• Đường uống (PO):</strong> Viên nén 600 mg hoặc hỗn dịch uống. Sinh khả dụng ~100%, <strong>chuyển đổi IV ↔ PO tương đương liều 1:1</strong>, có thể uống cùng hoặc không cùng thức ăn.</p>
+                    </div>
+                </div>
+            `
+        };
+
+        function switchDosingTab(tabKey) {
+            document.querySelectorAll('.dose-tab').forEach(btn => {
+                btn.classList.remove('bg-teal-700', 'text-white');
+                btn.classList.add('bg-white', 'border', 'border-stone-200', 'text-stone-700');
+            });
+            const active = document.getElementById('dose-tab-' + tabKey);
+            active.classList.remove('bg-white', 'border', 'border-stone-200', 'text-stone-700');
+            active.classList.add('bg-teal-700', 'text-white');
+            document.getElementById('dosing-content').innerHTML = dosingTabs[tabKey];
+        }
+
+        const scenarios = [
+            {
+                id: 'hap',
+                title: 'Viêm phổi bệnh viện / Thở máy (HAP/VAP) do MRSA',
+                choice: 'Ưu tiên Linezolid',
+                badgeClass: 'bg-teal-100 text-teal-800',
+                rationale: 'Linezolid có khả năng thâm nhập vào dịch lót biểu mô phế nang (ELF) vượt trội so với Vancomycin, đồng thời giảm nguy cơ tổn thương thận cấp và có khả năng ức chế độc tố vi khuẩn.',
+                refs: [1, 7, 9],
+                source: 'Bộ Y tế (Quyết định 708/QĐ-BYT), ATS/IDSA 2016, ZEPHyR Study.'
+            },
+            {
+                id: 'bacteremia',
+                title: 'Nhiễm khuẩn huyết / Viêm nội tâm mạc do MRSA',
+                choice: 'Ưu tiên Vancomycin',
+                badgeClass: 'bg-slate-200 text-slate-800',
+                rationale: 'Nhiễm khuẩn huyết và viêm nội tâm mạc đòi hỏi kháng sinh có hoạt tính diệt khuẩn (bactericidal) để tiệt trừ vi khuẩn trong máu và mảng sùi. Cần theo dõi TDM mục tiêu AUC/MIC 400–600.',
+                refs: [3, 6, 8],
+                source: 'Dược thư QG 2022, IDSA MRSA Guidelines & ASHP/IDSA TDM 2020.'
+            },
+            {
+                id: 'cdiff',
+                title: 'Viêm đại tràng giả mạc do C. difficile',
+                choice: 'Ưu tiên Vancomycin (Đường uống)',
+                badgeClass: 'bg-slate-200 text-slate-800',
+                rationale: 'Vancomycin đường uống hầu như không hấp thu vào máu, đạt nồng độ cực cao ngay tại lòng đại tràng để tiêu diệt C. difficile. Linezolid không có chỉ định cho bệnh cảnh này.',
+                refs: [3, 5],
+                source: 'Dược thư QG Việt Nam 2022, Tờ HDSD được BYT phê duyệt.'
+            },
+            {
+                id: 'vre',
+                title: 'Nhiễm khuẩn do Enterococcus kháng Vancomycin (VRE)',
+                choice: 'Ưu tiên Linezolid',
+                badgeClass: 'bg-teal-100 text-teal-800',
+                rationale: 'Vi khuẩn VRE đã đề kháng với Vancomycin. Linezolid là lựa chọn hàng đầu có phổ tác dụng bao phủ tốt cả E. faecium và E. faecalis kháng vancomycin.',
+                refs: [1, 4],
+                source: 'Bộ Y tế (Quyết định 708/QĐ-BYT), Dược thư QG Việt Nam 2022.'
+            },
+            {
+                id: 'aki',
+                title: 'Bệnh nhân suy thận cấp / mạn cần tránh độc thận',
+                choice: 'Ưu tiên Linezolid',
+                badgeClass: 'bg-teal-100 text-teal-800',
+                rationale: 'Vancomycin làm tăng nguy cơ tổn thương thận cấp (nhất là khi dùng kèm thuốc độc thận khác). Linezolid không cần chỉnh liều theo CrCl, an toàn hơn cho thận.',
+                refs: [4, 5, 9],
+                source: 'Dược thư QG 2022, Tờ HDSD được Bộ Y tế phê duyệt, ZEPHyR Study.'
+            }
+        ];
+
+        const references = [
+            {
+                id: 1,
+                citation: 'Bộ Y tế Việt Nam. Hướng dẫn sử dụng kháng sinh (Ban hành kèm theo Quyết định số 708/QĐ-BYT ngày 02/03/2015). Hà Nội: Bộ Y tế; 2015.',
+                url: 'https://kcb.vn/phac-do/huong-dan-su-dung-khang-sinh.html'
+            },
+            {
+                id: 2,
+                citation: 'Bộ Y tế Việt Nam. Hướng dẫn quản lý sử dụng kháng sinh trong bệnh viện (Ban hành kèm theo Quyết định số 5631/QĐ-BYT ngày 31/12/2020). Hà Nội: Bộ Y tế; 2020.',
+                url: 'https://kcb.vn/van-ban/quyet-dinh-so-5631-qd-byt-ngay-31-12-2020-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-huong-dan-thuc-hien-quan-ly-su-dung-khang-sinh-trong-benh-vien.html'
+            },
+            {
+                id: 3,
+                citation: 'Bộ Y tế, Hội đồng Dược thư Quốc gia. Dược thư Quốc gia Việt Nam. Lần xuất bản thứ 3. Chuyên luận: Vancomycin. Hà Nội: Nhà xuất bản Khoa học và Kỹ thuật; 2022.',
+                url: 'https://duocthu.moh.gov.vn/'
+            },
+            {
+                id: 4,
+                citation: 'Bộ Y tế, Hội đồng Dược thư Quốc gia. Dược thư Quốc gia Việt Nam. Lần xuất bản thứ 3. Chuyên luận: Linezolid. Hà Nội: Nhà xuất bản Khoa học và Kỹ thuật; 2022.',
+                url: 'https://duocthu.moh.gov.vn/'
+            },
+            {
+                id: 5,
+                citation: 'Cục Quản lý Dược (DAV) - Bộ Y tế Việt Nam. Tờ hướng dẫn sử dụng thuốc được phê duyệt: Vancomycin (IV/PO) và Linezolid (IV/PO). Cổng thông tin điện tử Cục Quản lý Dược.',
+                url: 'https://dichvucong.dav.gov.vn/congbothuoc/index'
+            },
+            {
+                id: 6,
+                citation: 'Rybak MJ, Le J, Lodise TP, Levine DP, Bradley JS, Liu C, et al. Therapeutic monitoring of vancomycin for serious methicillin-resistant Staphylococcus aureus infections: A revised consensus guideline and review by ASHP, IDSA, PIDS, and SIDP. Am J Health-Syst Pharm. 2020;77(11):835-864.',
+                url: 'https://doi.org/10.1093/ajhp/zxaa036'
+            },
+            {
+                id: 7,
+                citation: 'Kalil AC, Metersky ML, Klompas M, Muscedere J, Sweeney DA, Palmer LB, et al. Management of adults with hospital-acquired and ventilator-associated pneumonia: 2016 clinical practice guidelines by the IDSA and ATS. Clin Infect Dis. 2016;63(5):e61-e111.',
+                url: 'https://doi.org/10.1093/cid/ciw353'
+            },
+            {
+                id: 8,
+                citation: 'Liu C, Bayer A, Cosgrove SE, Daum RS, Fridkin SK, Gorwitz RJ, et al. Clinical practice guidelines by the Infectious Diseases Society of America for the treatment of methicillin-resistant Staphylococcus aureus infections in adults and children. Clin Infect Dis. 2011;52(3):e18-e55.',
+                url: 'https://doi.org/10.1093/cid/ciq146'
+            },
+            {
+                id: 9,
+                citation: 'Wunderink RG, Niederman MS, Kollef MH, Shorr AF, Kunkel MJ, Baruch A, et al. Linezolid in methicillin-resistant Staphylococcus aureus nosocomial pneumonia: a randomized, controlled study (ZEPHyR). Clin Infect Dis. 2012;54(5):621-629.',
+                url: 'https://doi.org/10.1093/cid/cir895'
+            }
+        ];
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function jumpToRef(refId) {
+            const el = document.getElementById('ref-item-' + refId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.remove('ref-highlight');
+                void el.offsetWidth;
+                el.classList.add('ref-highlight');
+            }
+        }
+
+        function renderTable(filter) {
+            const tbody = document.getElementById('comparison-tbody');
+            const filtered = filter === 'all' ? comparisonData : comparisonData.filter(item => item.cat === filter);
+            tbody.innerHTML = filtered.map(row => `
+                <tr class="hover:bg-stone-50/80 transition">
+                    <td class="p-4 font-semibold text-stone-800">${row.label}</td>
+                    <td class="p-4">${row.vanco} ${cite(row.vRefs)}</td>
+                    <td class="p-4">${row.line} ${cite(row.lRefs)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function filterTable(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-stone-800', 'text-white');
+                btn.classList.add('bg-white', 'border', 'border-stone-200', 'text-stone-700');
+            });
+            const activeBtn = document.getElementById('btn-' + cat);
+            activeBtn.classList.remove('bg-white', 'border', 'border-stone-200', 'text-stone-700');
+            activeBtn.classList.add('bg-stone-800', 'text-white');
+            renderTable(cat);
+        }
+
+        function renderScenarios() {
+            const btnContainer = document.getElementById('scenario-buttons');
+            btnContainer.innerHTML = scenarios.map((s, idx) => `
+                <button onclick="selectScenario('${s.id}')" id="scen-btn-${s.id}" class="scen-btn text-left p-3.5 rounded-xl border text-sm font-medium transition ${idx === 0 ? 'bg-teal-700 text-white border-teal-700 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-50'}">
+                    ${s.title}
+                </button>
+            `).join('');
+            selectScenario(scenarios[0].id);
+        }
+
+        function selectScenario(id) {
+            const s = scenarios.find(item => item.id === id);
+            document.querySelectorAll('.scen-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-700', 'text-white', 'border-teal-700', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-stone-700', 'border-stone-200');
+            });
+            const active = document.getElementById('scen-btn-' + id);
+            active.classList.remove('bg-white', 'text-stone-700', 'border-stone-200');
+            active.classList.add('bg-teal-700', 'text-white', 'border-teal-700', 'shadow-sm');
+
+            document.getElementById('scenario-detail').innerHTML = `
+                <div class="mb-3">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${s.badgeClass}">${s.choice}</span>
+                </div>
+                <h3 class="text-xl font-bold text-stone-800 mb-3">${s.title}</h3>
+                <p class="text-stone-600 text-sm leading-relaxed mb-4">${s.rationale} ${cite(s.refs)}</p>
+                <div class="pt-3 border-t border-stone-100 text-xs text-stone-500">
+                    <strong>Căn cứ tham chiếu:</strong> ${s.source} ${cite(s.refs)}
+                </div>
+            `;
+        }
+
+        function renderRefs() {
+            const list = document.getElementById('ref-list');
+            list.innerHTML = references.map(r => `
+                <div id="ref-item-${r.id}" class="bg-white p-4 rounded-xl border border-stone-200 shadow-sm transition">
+                    <div class="flex items-start gap-3">
+                        <span class="inline-flex items-center justify-center shrink-0 px-2 py-0.5 rounded bg-stone-800 text-white text-xs font-bold mt-0.5">[${r.id}]</span>
+                        <div class="space-y-1 text-sm text-stone-700">
+                            <p class="leading-relaxed">${r.citation}</p>
+                            <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-teal-700 hover:text-teal-900 hover:underline break-all font-medium">${r.url} ↗</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initCharts() {
+            const ctxPk = document.getElementById('pkChart').getContext('2d');
+            new Chart(ctxPk, {
+                type: 'bar',
+                data: {
+                    labels: ['Sinh khả dụng\nđường uống', 'Thâm nhập\nnhu mô phổi', 'Thâm nhập dịch\nnão tủy (viêm)'],
+                    datasets: [
+                        {
+                            label: 'Vancomycin (%)',
+                            data: [5, 18, 30],
+                            backgroundColor: '#64748b',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Linezolid (%)',
+                            data: [100, 100, 70],
+                            backgroundColor: '#0f766e',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: { enabled: true }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 110,
+                            ticks: { callback: v => v + '%' }
+                        }
+                    }
+                }
+            });
+
+            const ctxTox = document.getElementById('toxicityChart').getContext('2d');
+            new Chart(ctxTox, {
+                type: 'radar',
+                data: {
+                    labels: ['Độc tính thận', 'Giảm tiểu cầu', 'Hội chứng\nSerotonin', 'Phản ứng\ntruyền nhanh', 'Viêm thần kinh\n(dài ngày)'],
+                    datasets: [
+                        {
+                            label: 'Vancomycin',
+                            data: [4.5, 1.5, 1.0, 4.0, 1.0],
+                            backgroundColor: 'rgba(100, 116, 139, 0.25)',
+                            borderColor: '#475569',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Linezolid',
+                            data: [1.5, 4.2, 3.8, 1.0, 3.5],
+                            backgroundColor: 'rgba(15, 118, 110, 0.25)',
+                            borderColor: '#0f766e',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: { stepSize: 1, display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTable('all');
+            switchDosingTab('standard');
+            renderScenarios();
+            renderRefs();
+            initCharts();
+        });
+    </script>
+</body>
+</html>
